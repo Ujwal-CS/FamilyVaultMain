@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FamilyVault Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="logo">FamilyVault</div>
+    <nav>
+      <ul>
+        <li><button class="nav-link active" data-page="dashboard">Dashboard</button></li>
+        <li><button class="nav-link" data-page="family-tree">Family Tree</button></li>
+        <li><button class="nav-link" data-page="members">Members</button></li>
+        <li><button class="nav-link" data-page="recipes">Recipes</button></li>
+        <li><button class="nav-link" data-page="media">Media</button></li>
+        <li><button class="nav-link" data-page="memories">Memories</button></li>
+        <li><button class="nav-link" data-page="important-info">Important Info</button></li>
+        <li><button class="nav-link" data-page="timeline">Timeline</button></li>
+        <li><button class="nav-link" data-page="finances">Finances</button></li>
+        <li><button class="nav-link" data-page="time-capsules">Time Capsules</button></li>
+        <li><button class="nav-link" data-page="search">Search</button></li>
+      </ul>
+    </nav>
+    <button class="logout-btn">Logout</button>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="page-title">Dashboard</div>
+      <div class="user-info">
+        <span class="notif" title="Notifications">
+          <span class="notif-dot"></span>
+          &#128276;
+        </span>
+        <span class="user-name">Alex Johnson</span>
+        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User Avatar" class="avatar" />
+      </div>
+    </header>
+
+    <!-- Pages/Sections -->
+    <section id="dashboard" class="page-section">
+      <!-- Dashboard Page -->
+      <div class="mb-24">
+        <h2 class="mb-16">Welcome back, Alex!</h2>
+      </div>
+      <div class="flex gap-16 mb-24">
+        <div class="card flex flex-col align-center w-100">
+          <div class="mb-16" style="font-size:2rem;">👨‍👩‍👧‍👦</div>
+          <div class="mb-8" style="font-size:1.2rem; font-weight:600;">Total Members</div>
+          <div id="dashboardMembersCount" style="font-size:1.5rem; color:#4a6fa5;">0</div>
+        </div>
+        <div class="card flex flex-col align-center w-100">
+          <div class="mb-16" style="font-size:2rem;">🍲</div>
+          <div class="mb-8" style="font-size:1.2rem; font-weight:600;">Total Recipes</div>
+          <div id="dashboardRecipesCount" style="font-size:1.5rem; color:#4a6fa5;">0</div>
+        </div>
+        <div class="card flex flex-col align-center w-100">
+          <div class="mb-16" style="font-size:2rem;">📷</div>
+          <div class="mb-8" style="font-size:1.2rem; font-weight:600;">Total Media</div>
+          <div id="dashboardMediaCount" style="font-size:1.5rem; color:#4a6fa5;">0</div>
+        </div>
+      </div>
+      <div class="flex gap-16 mb-24">
+        <div class="card w-100">
+          <div class="mb-8" style="font-weight:600;">Recent Activity</div>
+          <ul id="dashboardActivityList"></ul>
+        </div>
+        <div class="card w-100">
+          <div class="mb-8" style="font-weight:600;">Featured Memory</div>
+          <div class="mb-8" id="dashboardFeaturedTitle">No featured memory yet</div>
+          <img id="dashboardFeaturedImage" src="" alt="Featured Memory" style="width:100%; border-radius:8px; display:none;" />
+          <div id="dashboardFeaturedText" style="color:#7a8798;">Add timeline moments or upload photos to see them featured here.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="family-tree" class="page-section hidden">
+      <!-- Family Tree Page -->
+      <div class="card">
+        <h2 class="mb-16">Family Tree</h2>
+        <div class="mb-16" style="color:#5d6d7e;">Add family members, then connect them by selecting their father, mother, and partner. Click any person in the tree to edit their links.</div>
+        <div id="familyTreeCanvas"></div>
+      </div>
+    </section>
+
+    <section id="members" class="page-section hidden">
+      <!-- Members Page -->
+      <div class="flex justify-between align-center mb-24">
+        <h2>Family Members</h2>
+        <button class="btn" id="openAddMemberModal">Add Member</button>
+      </div>
+      <div class="flex gap-16 flex-wrap" id="membersGrid"></div>
+      <!-- Add Member Modal -->
+      <div id="addMemberModal" class="modal-overlay hidden">
+        <div class="modal">
+          <h2 class="mb-16" id="addMemberModalTitle">Add Member</h2>
+          <form id="addMemberForm" autocomplete="off">
+            <input class="input" type="text" id="memberName" placeholder="Full Name *" required />
+            <input class="input" type="number" id="memberBirthYear" placeholder="Birth Year *" required min="1800" max="2100" />
+            <input class="input" type="text" id="memberPhoto" placeholder="Photo URL (optional)" />
+            <input class="input" type="file" id="memberPhotoFile" accept="image/*" />
+            <textarea class="input" id="memberBio" placeholder="Short Bio (optional)" rows="2"></textarea>
+            <input class="input" type="text" id="memberRole" placeholder="Relationship / Role (optional)" />
+            <select class="input" id="memberFather">
+              <option value="">Select Father (optional)</option>
+            </select>
+            <select class="input" id="memberMother">
+              <option value="">Select Mother (optional)</option>
+            </select>
+            <div style="font-weight:600; margin-bottom:8px; color:#4a6fa5;">Connect Spouse / Partner</div>
+            <select class="input" id="memberPartner">
+              <option value="">Select Spouse / Partner (optional)</option>
+            </select>
+            <div id="memberChildrenWrap">
+              <div style="font-weight:600; margin-bottom:8px; color:#4a6fa5;">Connect Children As Father</div>
+              <div id="memberFatherChildrenList" class="member-children-list"></div>
+              <div style="font-weight:600; margin:12px 0 8px; color:#4a6fa5;">Connect Children As Mother</div>
+              <div id="memberMotherChildrenList" class="member-children-list"></div>
+            </div>
+            <div class="flex gap-16 mt-16">
+              <button type="submit" class="btn w-100">Save Member</button>
+              <button type="button" class="btn btn-secondary w-100" id="cancelAddMember">Cancel</button>
+            </div>
+            <div id="addMemberError" style="color:#e74c3c; margin-top:10px; font-size:0.98em;"></div>
+          </form>
+        </div>
+      </div>
+      <style>
+        /* Modal Styles */
+        .modal-overlay {
+          position: fixed;
+          top: 0; left: 0; right: 0; bottom: 0;
+          background: rgba(34, 54, 90, 0.45);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 1000;
+        }
+        .modal {
+          background: #fff;
+          border-radius: 14px;
+          box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+          padding: 32px 28px 24px 28px;
+          min-width: 320px;
+          max-width: 95vw;
+          width: 100%;
+          max-width: 400px;
+          position: relative;
+          animation: modalIn 0.18s cubic-bezier(.4,1.6,.6,1) 1;
+        }
+        @keyframes modalIn {
+          from { transform: translateY(40px) scale(0.98); opacity: 0; }
+          to { transform: none; opacity: 1; }
+        }
+        @media (max-width: 600px) {
+          .modal { padding: 18px 6vw; min-width: 0; }
+        }
+        .delete-member-btn {
+          position: absolute;
+          top: 8px; right: 10px;
+          background: #f8d7da;
+          color: #a94442;
+          border: none;
+          border-radius: 50%;
+          width: 26px; height: 26px;
+          font-size: 1.2rem;
+          cursor: pointer;
+          transition: background 0.15s;
+          display: flex; align-items: center; justify-content: center;
+        }
+        .delete-member-btn:hover {
+          background: #f5c6cb;
+        }
+      </style>
+    </section>
+
+    <section id="member-profile" class="page-section hidden">
+      <!-- Member Profile Page -->
+      <div class="card mb-24">
+        <div class="flex align-center gap-24">
+          <img src="https://randomuser.me/api/portraits/men/32.jpg" class="avatar-lg" alt="John" />
+          <div>
+            <h2>John Smith</h2>
+            <div class="mb-8">Born: 1950</div>
+            <div class="mb-8">Bio: Patriarch of the Smith family. Loved gardening and storytelling.</div>
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-16 mb-24">
+        <div class="card w-100">
+          <div class="mb-8" style="font-weight:600;">Memories</div>
+          <ul>
+            <li>"Grandpa's Garden" (1985)</li>
+            <li>"Family Road Trip" (1992)</li>
+          </ul>
+        </div>
+        <div class="card w-100">
+          <div class="mb-8" style="font-weight:600;">Recipes</div>
+          <ul>
+            <li>"Sunday Roast"</li>
+          </ul>
+        </div>
+        <div class="card w-100">
+          <div class="mb-8" style="font-weight:600;">Media Gallery</div>
+          <div class="gallery">
+            <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80" alt="Memory" />
+            <img src="https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=400&q=80" alt="Memory" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="recipes" class="page-section hidden">
+      <!-- Recipes Page -->
+      <div class="flex justify-between align-center mb-24">
+        <h2>Recipes</h2>
+        <button class="btn" id="openAddRecipePage">Add Recipe</button>
+      </div>
+      <div class="flex gap-16 flex-wrap" id="recipesGrid"></div>
+    </section>
+
+    <section id="add-recipe" class="page-section hidden">
+      <!-- Add Recipe Page (Form) -->
+      <div class="card" style="max-width:500px; margin:auto;">
+        <h2 class="mb-16">Add Recipe</h2>
+        <form id="addRecipeForm">
+          <input class="input" type="text" id="recipeName" placeholder="Recipe Name" required />
+          <textarea class="input" id="recipeIngredients" placeholder="Ingredients" rows="2" required></textarea>
+          <textarea class="input" id="recipeSteps" placeholder="Steps" rows="3" required></textarea>
+          <textarea class="input" id="recipeStory" placeholder="Story behind recipe" rows="2"></textarea>
+          <select class="input" id="recipeOwner">
+            <option value="">Select a family member</option>
+          </select>
+          <input class="input" type="file" id="recipePhoto" accept="image/*" />
+          <div id="addRecipeError" style="color:#e74c3c; margin-bottom:10px; font-size:0.98em;"></div>
+          <button class="btn w-100" type="submit">Save</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="media" class="page-section hidden">
+      <!-- Media Page -->
+      <div class="flex justify-between align-center mb-24">
+        <h2>Media Gallery</h2>
+        <form id="mediaUploadForm" style="display:flex; gap:8px; align-items:center;">
+          <input type="file" id="mediaFileInput" accept="image/*" style="display:none;" />
+          <button type="button" class="btn btn-secondary" id="mediaFileBtn">Choose Image</button>
+          <span id="mediaFileName" style="font-size:0.98em; color:#4a6fa5;"></span>
+          <button type="submit" class="btn">Upload</button>
+        </form>
+      </div>
+      <div class="gallery" id="mediaGallery">
+        <!-- Uploaded images will appear here -->
+      </div>
+      <style>
+        .media-modal-content {
+          position: relative;
+          background: none;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          height: 100vh;
+        }
+        #mediaModalImg {
+          width: 75vw !important;
+          height: 75vh !important;
+          max-width: 75vw !important;
+          max-height: 75vh !important;
+          border-radius: 12px;
+          box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+          background: #fff;
+          object-fit: contain;
+        }
+        .media-modal-arrow {
+          position: absolute;
+          top: 50%;
+          transform: translateY(-50%);
+          background: rgba(34,54,90,0.7);
+          color: #fff;
+          border: none;
+          border-radius: 50%;
+          width: 44px;
+          height: 44px;
+          font-size: 2rem;
+          cursor: pointer;
+          z-index: 2;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: background 0.15s;
+        }
+        .media-modal-arrow.left { left: 16px; }
+        .media-modal-arrow.right { right: 16px; }
+        .media-modal-arrow:hover { background: #4a6fa5; }
+        .media-modal-close {
+          position: absolute;
+          top: 18px;
+          right: 24px;
+          background: #fff;
+          color: #a94442;
+          border: none;
+          border-radius: 50%;
+          width: 36px;
+          height: 36px;
+          font-size: 1.6rem;
+          cursor: pointer;
+          z-index: 3;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .media-modal-close:hover { background: #f5c6cb; }
+        @media (max-width: 600px) {
+          #mediaModalImg {
+            width: 98vw !important;
+            height: 60vh !important;
+            max-width: 98vw !important;
+            max-height: 60vh !important;
+          }
+          .media-modal-arrow.left { left: 2vw; }
+          .media-modal-arrow.right { right: 2vw; }
+        }
+      </style>
+    </section>
+
+    <!-- Media Modal for Maximized View (moved outside #media section) -->
+    <div id="mediaModal" class="modal-overlay hidden" style="z-index:2000;">
+      <div class="media-modal-content">
+        <button id="mediaModalClose" class="media-modal-close">&times;</button>
+        <button id="mediaModalPrev" class="media-modal-arrow left">&#8592;</button>
+        <img id="mediaModalImg" src="" alt="Media" />
+        <button id="mediaModalNext" class="media-modal-arrow right">&#8594;</button>
+      </div>
+    </div>
+
+    <section id="timeline" class="page-section hidden">
+      <!-- Timeline Page -->
+      <div class="card">
+        <div class="flex justify-between align-center mb-16">
+          <h2 class="mb-0">Family Timeline</h2>
+          <button class="btn" id="addTimelineEventBtn">Add Timeline Event</button>
+        </div>
+        <div class="timeline" id="timelineEventsContainer">
+          <!-- Timeline events will be rendered here -->
+        </div>
+      </div>
+      <!-- Timeline Event Modal -->
+      <div id="timelineEventModal" class="modal-overlay hidden">
+        <div class="modal">
+          <h2 id="timelineModalTitle">Add Timeline Event</h2>
+          <form id="timelineEventForm">
+            <input class="input" type="text" id="timelineEventTitle" placeholder="Event Title" required />
+            <input class="input" type="number" id="timelineEventYear" placeholder="Year" required min="1800" max="2100" />
+            <textarea class="input" id="timelineEventDesc" placeholder="Description" rows="2" required></textarea>
+            <div class="flex gap-16 mt-16">
+              <button type="submit" class="btn w-100">Save</button>
+              <button type="button" class="btn btn-secondary w-100" id="cancelTimelineEvent">Cancel</button>
+            </div>
+            <div id="timelineEventError" style="color:#e74c3c; margin-top:10px; font-size:0.98em;"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="memories" class="page-section hidden">
+      <div class="card">
+        <div class="flex justify-between align-center mb-16">
+          <h2 class="mb-0">Written Memories</h2>
+          <button class="btn" id="addMemoryEntryBtn">Add Memory</button>
+        </div>
+        <div id="memoriesGrid" class="flex gap-16 flex-wrap"></div>
+      </div>
+      <div id="memoryEntryModal" class="modal-overlay hidden">
+        <div class="modal">
+          <h2 id="memoryModalTitle">Add Memory</h2>
+          <form id="memoryEntryForm">
+            <input class="input" type="text" id="memoryTitle" placeholder="Memory Title" required />
+            <input class="input" type="number" id="memoryYear" placeholder="Year (optional)" min="1800" max="2100" />
+            <textarea class="input" id="memoryContent" placeholder="Write the memory..." rows="5" required></textarea>
+            <div class="flex gap-16 mt-16">
+              <button type="submit" class="btn w-100">Save</button>
+              <button type="button" class="btn btn-secondary w-100" id="cancelMemoryEntry">Cancel</button>
+            </div>
+            <div id="memoryEntryError" style="color:#e74c3c; margin-top:10px; font-size:0.98em;"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="important-info" class="page-section hidden">
+      <div class="card">
+        <div class="flex justify-between align-center mb-16">
+          <h2 class="mb-0">Important Information</h2>
+          <button class="btn" id="addImportantInfoBtn">Add Important Info</button>
+        </div>
+        <div id="importantInfoGrid" class="flex gap-16 flex-wrap"></div>
+      </div>
+      <div id="importantInfoModal" class="modal-overlay hidden">
+        <div class="modal">
+          <h2 id="importantInfoModalTitle">Add Important Info</h2>
+          <form id="importantInfoForm">
+            <input class="input" type="text" id="importantInfoTitle" placeholder="Title" required />
+            <select class="input" id="importantInfoCategory" required>
+              <option value="">Select Type</option>
+              <option value="password">Password</option>
+              <option value="social-security">Social Security Number</option>
+              <option value="passport">Passport</option>
+              <option value="license">Driver's License</option>
+              <option value="bank">Banking</option>
+              <option value="insurance">Insurance</option>
+              <option value="medical">Medical</option>
+              <option value="other">Other</option>
+            </select>
+            <input class="input" type="text" id="importantInfoValue" placeholder="Important value / reference" required />
+            <textarea class="input" id="importantInfoNotes" placeholder="Notes or instructions" rows="3"></textarea>
+            <div class="flex gap-16 mt-16">
+              <button type="submit" class="btn w-100">Save</button>
+              <button type="button" class="btn btn-secondary w-100" id="cancelImportantInfo">Cancel</button>
+            </div>
+            <div id="importantInfoError" style="color:#e74c3c; margin-top:10px; font-size:0.98em;"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="finances" class="page-section hidden">
+      <div class="card">
+        <div class="flex justify-between align-center mb-16">
+          <h2 class="mb-0">Family Finances</h2>
+          <button class="btn" id="addFinanceEntryBtn">Add Financial Record</button>
+        </div>
+        <div class="flex gap-16 mb-24">
+          <div class="card w-100">
+            <div class="mb-8" style="font-weight:600;">Assets</div>
+            <div id="financeAssetsTotal" style="font-size:1.4rem; color:#4a6fa5;">$0.00</div>
+          </div>
+          <div class="card w-100">
+            <div class="mb-8" style="font-weight:600;">Liabilities</div>
+            <div id="financeLiabilitiesTotal" style="font-size:1.4rem; color:#4a6fa5;">$0.00</div>
+          </div>
+          <div class="card w-100">
+            <div class="mb-8" style="font-weight:600;">Net Worth</div>
+            <div id="financeNetWorthTotal" style="font-size:1.4rem; color:#4a6fa5;">$0.00</div>
+          </div>
+        </div>
+        <div id="financesGrid" class="flex gap-16 flex-wrap"></div>
+      </div>
+      <div id="financeEntryModal" class="modal-overlay hidden">
+        <div class="modal">
+          <h2 id="financeModalTitle">Add Financial Record</h2>
+          <form id="financeEntryForm">
+            <input class="input" type="text" id="financeTitle" placeholder="Title" required />
+            <select class="input" id="financeCategory" required>
+              <option value="">Select Category</option>
+              <option value="asset">Asset</option>
+              <option value="liability">Liability</option>
+              <option value="debt">Debt</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+              <option value="investment">Investment</option>
+              <option value="insurance">Insurance</option>
+              <option value="other">Other</option>
+            </select>
+            <input class="input" type="number" id="financeAmount" placeholder="Amount" step="0.01" required />
+            <textarea class="input" id="financeNotes" placeholder="Notes" rows="3"></textarea>
+            <div class="flex gap-16 mt-16">
+              <button type="submit" class="btn w-100">Save</button>
+              <button type="button" class="btn btn-secondary w-100" id="cancelFinanceEntry">Cancel</button>
+            </div>
+            <div id="financeEntryError" style="color:#e74c3c; margin-top:10px; font-size:0.98em;"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="time-capsules" class="page-section hidden">
+      <!-- Time Capsules Page -->
+      <div class="flex justify-between align-center mb-24">
+        <h2>Time Capsules</h2>
+        <button class="btn" id="createTimeCapsuleBtn">Create Time Capsule</button>
+      </div>
+      <div class="flex gap-16 flex-wrap" id="timeCapsulesGrid">
+        <!-- Time capsule cards will be rendered here -->
+      </div>
+      <!-- Time Capsule Modal -->
+      <div id="timeCapsuleModal" class="modal-overlay hidden">
+        <div class="modal">
+          <h2 id="timeCapsuleModalTitle">Create Time Capsule</h2>
+          <form id="timeCapsuleForm">
+            <input class="input" type="text" id="capsuleTitle" placeholder="Title" required />
+            <input class="input" type="date" id="capsuleUnlockDate" placeholder="Unlock Date" required />
+            <textarea class="input" id="capsuleMessage" placeholder="Message" rows="2" required></textarea>
+            <input class="input" type="file" id="capsuleImage" accept="image/*" />
+            <div class="flex gap-16 mt-16">
+              <button type="submit" class="btn w-100">Save</button>
+              <button type="button" class="btn btn-secondary w-100" id="cancelTimeCapsule">Cancel</button>
+            </div>
+            <div id="timeCapsuleError" style="color:#e74c3c; margin-top:10px; font-size:0.98em;"></div>
+          </form>
+        </div>
+      </div>
+      <style>
+        #timeCapsuleModal .modal { max-width: 420px; }
+        .capsule-card {
+          width: 260px;
+          position: relative;
+        }
+        .capsule-delete-btn {
+          position: absolute;
+          top: 8px;
+          right: 10px;
+          background: #f8d7da;
+          color: #a94442;
+          border: none;
+          border-radius: 50%;
+          width: 26px;
+          height: 26px;
+          font-size: 1.2rem;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: background 0.15s;
+        }
+        .capsule-delete-btn:hover { background: #f5c6cb; }
+      </style>
+    </section>
+
+    <section id="search" class="page-section hidden">
+      <!-- Search Page -->
+      <input class="search-bar" type="text" placeholder="Search FamilyVault..." />
+      <div class="mb-24">
+        <div class="mb-8" style="font-weight:600;">Members</div>
+      <div class="flex gap-16 flex-wrap" id="searchMembersResults"></div>
+      </div>
+      <div class="mb-24">
+        <div class="mb-8" style="font-weight:600;">Memories</div>
+      <div class="flex gap-16 flex-wrap" id="searchMemoriesResults"></div>
+      </div>
+      <div class="mb-24">
+        <div class="mb-8" style="font-weight:600;">Recipes</div>
+      <div class="flex gap-16 flex-wrap" id="searchRecipesResults"></div>
+      </div>
+      <div class="mb-24">
+        <div class="mb-8" style="font-weight:600;">Media</div>
+      <div class="flex gap-16 flex-wrap" id="searchMediaResults"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- JavaScript for navigation and interactivity -->
+  <script src="app.js"></script>
+  <script src="extras.js"></script>
+  <style>
+    /* ...existing code... */
+    .media-img-wrapper { position: relative; }
+    .media-delete-btn {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      background: rgba(248, 215, 218, 0.95);
+      color: #a94442;
+      border: none;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+    .media-delete-btn:hover {
+      background: #f5c6cb;
+    }
+    .recipe-modal {
+      min-width: 320px;
+      max-width: 95vw;
+      width: 100%;
+      max-width: 420px;
+      padding: 32px 28px 24px 28px;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      position: relative;
+      animation: modalIn 0.18s cubic-bezier(.4,1.6,.6,1) 1;
+    }
+    @media (max-width: 600px) {
+      .recipe-modal { padding: 18px 6vw; min-width: 0; }
+    }
+    .memory-modal-content {
+      position: relative;
+      background: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      min-width: 0;
+    }
+    #memoryModalBody {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      padding: 32px 28px 24px 28px;
+      min-width: 320px;
+      max-width: 95vw;
+      width: 100%;
+      max-width: 600px;
+      position: relative;
+      animation: modalIn 0.18s cubic-bezier(.4,1.6,.6,1) 1;
+    }
+    @media (max-width: 600px) {
+      #memoryModalBody { padding: 18px 6vw; min-width: 0; }
+    }
+
+    /* --- New Styles for Add Memory Form --- */
+    #addMemoryForm {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    #addMemoryForm .input {
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    #addMemoryForm .input:focus {
+      border-color: #4a6fa5;
+      outline: none;
+    }
+    #addMemoryForm button {
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #4a6fa5;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    #addMemoryForm button:hover {
+      background: #3b5b8a;
+    }
+    .btn-sm { font-size:0.92em; padding:4px 10px; }
+    .btn-danger { background:#e74c3c; color:#fff; }
+    .btn-danger:hover { background:#c0392b; }
+  </style>
+</body>
+</html>
